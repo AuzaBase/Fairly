@@ -28,12 +28,24 @@ const config = {
 if (!config.factoryAddress) console.warn("FACTORY_ADDRESS is not set: the API will fail until a testnet deployment exists.");
 if (config.chainId === 8453) throw new Error("Mainnet (8453) is disabled in this build.");
 
-const chain = createChain({
-  rpcUrl: config.rpcUrl,
-  chainId: config.chainId,
-  factoryAddress: config.factoryAddress,
-  keeperPrivateKey: env("KEEPER_PRIVATE_KEY"),
-});
+// Without a factory address (no deployment yet) the API still starts and reports zero campaigns.
+const emptyChain = {
+  factoryAddress: "",
+  async listCampaigns() {
+    return [];
+  },
+  async snapshot() {
+    throw new Error("no factory configured");
+  },
+};
+const chain = config.factoryAddress
+  ? createChain({
+      rpcUrl: config.rpcUrl,
+      chainId: config.chainId,
+      factoryAddress: config.factoryAddress,
+      keeperPrivateKey: env("KEEPER_PRIVATE_KEY"),
+    })
+  : emptyChain;
 const store = new JsonStore(config.dataFile);
 const o1 = new O1Adapter({ baseUrl: config.o1BaseUrl, apiKey: config.o1ApiKey });
 const log = (m) => console.log(`[${new Date().toISOString()}] ${m}`);

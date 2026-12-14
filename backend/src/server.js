@@ -84,6 +84,13 @@ export function createServer({ chain, store, config, o1, log = () => {} }) {
     const origin = allowedOrigin;
     if (req.method === "OPTIONS") return send(res, 204, {}, origin);
     try {
+      if (req.method === "GET" && url.pathname === "/") {
+        return send(res, 200, {
+          service: "Fairly API",
+          website: "http://localhost:5173/index.html",
+          endpoints: ["/api/health", "/api/config", "/api/campaigns", "/api/campaigns/:sale", "/api/metadata (POST)", "/api/launch/:id", "/api/launch-tx (POST)"],
+        }, origin);
+      }
       if (req.method === "GET" && url.pathname === "/api/health") {
         return send(res, 200, { ok: true, chainId: config.chainId }, origin);
       }

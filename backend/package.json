@@ -1,0 +1,13 @@
+{
+  "name": "fairly-backend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/",
+    "start": "node --env-file-if-exists=.env src/index.js"
+  },
+  "dependencies": {
+    "ethers": "^6.13.4"
+  }
+}

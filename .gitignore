@@ -1,0 +1,16 @@
+# secrets: never commit
+.env
+.env.*
+!.env.example
+
+# dependencies and build output
+node_modules/
+artifacts/
+cache/
+coverage/
+typechain-types/
+
+# local data and deployments (deployments/<network>.json is written by deploy.js; review before committing)
+backend/data/
+deployments/*.tmp
+*.log

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Fairly: Fair launches. Equal access.</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap bar">
+      <a class="brand" href="#/">Fairly</a>
+      <nav>
+        <a href="#/explore">Explore</a>
+        <a href="#/create">Create a launch</a>
+      </nav>
+      <div id="wallet-slot"></div>
+    </div>
+    <div id="net-banner" class="net-banner" hidden></div>
+  </header>
+
+  <main id="app" class="wrap" aria-live="polite">
+    <p class="muted">Loading…</p>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Fairly is open source and non-custodial. Contracts are not audited. This build targets Base Sepolia testnet.</p>
+    </div>
+  </footer>
+
+  <script src="vendor/ethers.umd.min.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

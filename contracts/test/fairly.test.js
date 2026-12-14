@@ -304,3 +304,17 @@ describe("Launch verification, proceeds and distribution", function () {
     );
   });
 });
+
+describe("Reentrancy", function () {
+  it("a contract that re-enters refund() cannot drain the sale", async function () {
+    const f = await loadFixture(deployFixture);
+    const { sale } = await createCampaign(f, { targetUsd: 150000n, duration: 3600 });
+    const attacker = await (await ethers.getContractFactory("ReentrantRefunder")).deploy(await sale.getAddress());
+    await attacker.contribute({ value: E("0.01") });
+    await time.increase(3601); // sale failed: refund is available
+    const before = await ethers.provider.getBalance(await sale.getAddress());
+    await expect(attacker.attackRefund()).to.be.reverted;
+    expect(await ethers.provider.getBalance(await sale.getAddress())).to.equal(before);
+    expect(await sale.refunded(await attacker.getAddress())).to.equal(false);
+  });
+});

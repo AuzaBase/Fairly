@@ -70,24 +70,30 @@ async function loadCampaigns() {
 async function pageHome() {
   app.innerHTML = `
     <section class="hero">
-      <h1>Fair launches. Equal access.</h1>
-      <p class="lede">Every contributor pays the same price. Targets are capped at $15,000, wallets are capped at 3% of supply, and refunds are automatic if a sale misses its target.</p>
+      <p class="eyebrow">Non-custodial token launches on Base</p>
+      <h1>Fair launches.<br />Equal access.</h1>
+      <p class="lede">One fixed price for everyone. Sales close at target, wallets are capped at 3% of supply, and contributors can always get a full refund if a sale fails.</p>
       <div class="actions">
         <a class="btn" href="#/explore">Explore launches</a>
         <a class="btn secondary" href="#/create">Create a launch</a>
       </div>
+      <ul class="trust" aria-label="Rules">
+        <li>Fixed price</li><li>Target up to $15,000</li><li>3% wallet cap</li><li>Refund if a sale fails</li><li>Funds stay in the contract</li>
+      </ul>
     </section>
+    <section class="section-head"><h2>Live stats</h2></section>
     <section class="grid stats" id="stats">${loading("Reading campaigns…")}</section>
-    <section style="margin-top:40px">
-      <h2>How it works</h2>
+    <section class="section-head" style="margin-top:40px"><h2>How it works</h2></section>
+    <section>
       <div class="grid cards">
         <div class="card"><h3>Fixed price</h3><p class="muted small">Price = target ÷ public tokens. Same for everyone. Allocation = your contribution ÷ total raised × public tokens, computed on-chain.</p></div>
         <div class="card"><h3>Closes at target</h3><p class="muted small">A sale closes the moment it reaches its target, and any excess is returned in the same transaction.</p></div>
         <div class="card"><h3>Refunds on failure</h3><p class="muted small">If the deadline passes below target, or a launch is not verified in time, every contributor can refund directly from the contract.</p></div>
       </div>
     </section>
-    <section style="margin-top:32px" class="panel">
-      <h3>Fees (shown before you participate)</h3>
+    <section class="section-head" style="margin-top:32px"><h2>Fees</h2></section>
+    <section class="panel">
+      <p class="muted small">Shown before you participate. Taken only from proceeds after a verified launch.</p>
       <table class="table"><thead><tr><th>Platform</th><th>Total fee</th><th>Split</th></tr></thead><tbody>
         <tr><td>O1 Exchange</td><td>1.5%</td><td>0.5% O1, 0.8% creator (retained), 0.2% Fairly</td></tr>
       </tbody></table>
@@ -134,7 +140,9 @@ function cardHtml(c) {
   const m = c.metadata;
   const name = m?.name ?? "Untitled campaign";
   const symbol = m?.symbol ?? "—";
-  const logo = m?.logoDataUrl ? `<img src="${m.logoDataUrl}" alt="" width="40" height="40" style="border-radius:8px;object-fit:cover" />` : `<div style="width:40px;height:40px;border-radius:8px;background:var(--line)"></div>`;
+  const logo = m?.logoDataUrl
+    ? `<img class="token-logo" src="${m.logoDataUrl}" alt="" width="44" height="44" />`
+    : `<div class="token-logo token-initials" aria-hidden="true">${esc((symbol === "—" ? "?" : symbol).slice(0, 3))}</div>`;
   const price = BigInt(c.publicTokens) > 0n ? (BigInt(c.targetWei) * 10n ** 18n) / BigInt(c.publicTokens) : 0n;
   const left = c.deadline ? timeLeft(c.deadline) : "";
   return `<a class="card cardlink" href="#/campaign/${c.sale}">

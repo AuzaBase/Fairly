@@ -24,14 +24,12 @@ async function main() {
   const feedAddress = required("ETH_USD_FEED_ADDRESS");
   const keeper = required("KEEPER_ADDRESS");
   const o1Recipient = required("O1_PLATFORM_RECIPIENT");
-  const feelRecipient = required("FEEL_PLATFORM_RECIPIENT");
   const fairlyRecipient = process.env.FAIRLY_FEE_RECIPIENT || DEFAULT_FAIRLY_RECIPIENT;
   const grace = Number(process.env.LAUNCH_GRACE_SECONDS || TWO_WEEKS);
 
   const fee = await (await ethers.getContractFactory("FairlyFeeManager")).deploy(deployer.address, fairlyRecipient);
   await fee.waitForDeployment();
   await (await fee.setPlatformConfig(0, 50, 20, 80, o1Recipient)).wait();
-  await (await fee.setPlatformConfig(1, 150, 20, 0, feelRecipient)).wait();
 
   const sale = await (await ethers.getContractFactory("FairlySale")).deploy();
   await sale.waitForDeployment();

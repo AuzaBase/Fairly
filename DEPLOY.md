@@ -10,7 +10,6 @@ in writing, and the contracts have passed tests, static analysis and an independ
 - [ ] Independent security review completed (not done).
 - [ ] Chainlink ETH/USD feed address for the target network verified on the explorer (`ETH_USD_FEED_ADDRESS`).
 - [ ] O1 quote address and O1 creator-signing flow confirmed with O1 (see Open decisions).
-- [ ] Feel launch path confirmed with Feel, or Feel stays disabled.
 - [ ] Owner approval recorded for each network.
 
 ## 1. Testnet keys
@@ -64,7 +63,7 @@ Mainnet is intentionally not enabled in the frontend config.
 
 ## Limitations to know before any use
 
-- **Feel.cash**: no documented launch-creation endpoint in the public API v1. Feel campaigns are not offered in the UI and the keeper marks them failed-final.
+- **O1 only**: Fairly launches through O1 Exchange only. Other platforms are rejected by the factory.
 - **O1 launch flow**: `POST /launches/prepare` returns unsigned steps that the creator wallet must sign. The frontend shows the raw steps; it does not yet sign them. Creator reports the hash, and the keeper verifies on-chain.
 - **Keeper trust**: the keeper can call `markLaunched`, which releases creator proceeds. It cannot move contributor ETH.
 - **Metadata** (name, symbol, logo, description) is stored off-chain in the backend JSON store. It is creator-signed but not on-chain.
@@ -75,7 +74,7 @@ Mainnet is intentionally not enabled in the frontend config.
 
 ## Open decisions (owner)
 
-1. Feel: confirm a launch path, or keep Feel disabled. Confirm the 1.5% Feel split recipient.
+1. Feel: out of scope for now (no documented launch API).
 2. O1: confirm the quote address, the status string meaning "confirmed", and whether the creator signs the prepared steps in the app.
 3. Launch-grace period (default 14 days) and whether refunds after a stalled launch are the right default.
 4. ETH/USD feed address for Base Sepolia and Base mainnet.

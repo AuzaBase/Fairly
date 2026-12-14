@@ -16,5 +16,5 @@ reproduction (a Hardhat test is ideal). We will acknowledge within 7 days.
 
 ## Known limitations
 
-See the "Known limitations" section of README.md and DEPLOY.md. Keeper trust, the Feel launch gap,
+See the "Known limitations" section of README.md and DEPLOY.md. Keeper trust,
 and the O1 signing flow are documented there.

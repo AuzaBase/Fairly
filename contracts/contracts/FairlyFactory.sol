@@ -65,6 +65,7 @@ contract FairlyFactory is Ownable2Step {
     error InvalidOraclePrice();
     error ZeroAddress();
     error NoPlatformConfig();
+    error PlatformNotEnabled();
 
     address public immutable saleImplementation;
     address public immutable distributionImplementation;
@@ -143,6 +144,8 @@ contract FairlyFactory is Ownable2Step {
         if (p.duration < MIN_DURATION || p.duration > MAX_DURATION) revert InvalidDuration();
         if (p.publicBps == 0 || p.publicBps > MAX_PUBLIC_BPS) revert InvalidPublicAllocation();
         if (p.totalSupply == 0 || p.totalSupply > type(uint128).max) revert InvalidSupply();
+        // Launch platform: O1 only for now. Feel has no documented launch API.
+        if (p.platform != Platform.O1) revert PlatformNotEnabled();
 
         FairlyFeeManager.FeeConfig memory fee = feeManager.getConfig(FairlyFeeManager.Platform(uint8(p.platform)));
         if (fee.platformRecipient == address(0)) revert NoPlatformConfig();

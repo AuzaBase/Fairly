@@ -2,7 +2,7 @@
 // the public RPC). Writes go only through the user's wallet, after the user has seen what will be signed.
 import { CONFIG } from "./config.js";
 import { api } from "./api.js";
-import { ABI, STATUS, PLATFORM, reader, explorerAddress, explorerTx, fmtEth, fmtTokens, timeLeft } from "./chain.js";
+import { ABI, STATUS, reader, explorerAddress, explorerTx, fmtEth, fmtTokens, timeLeft } from "./chain.js";
 import { connect, disconnect, getState, onWalletChange, detectedWallets, switchToTargetChain, signer, connectedAddress } from "./wallet.js";
 
 const app = document.getElementById("app");
@@ -90,7 +90,6 @@ async function pageHome() {
       <h3>Fees (shown before you participate)</h3>
       <table class="table"><thead><tr><th>Platform</th><th>Total fee</th><th>Split</th></tr></thead><tbody>
         <tr><td>O1 Exchange</td><td>1.5%</td><td>0.5% O1, 0.8% creator (retained), 0.2% Fairly</td></tr>
-        <tr><td>Feel.cash</td><td>1.7%</td><td>1.5% Feel (pending confirmation), 0.2% Fairly. <span class="muted">No documented launch API yet.</span></td></tr>
       </tbody></table>
     </section>`;
   try {
@@ -433,7 +432,6 @@ async function renderCreatorPanel(c) {
 const LOGO_TYPES = ["image/png", "image/jpeg", "image/webp"];
 
 function pageCreate() {
-  const feelDisabled = true; // no documented Feel launch API yet; see DEPLOY.md
   app.innerHTML = `
     <h1 style="font-size:1.8rem">Create a launch</h1>
     <p class="muted">Terms are fixed once the sale is created: target, price, deadline, public allocation and platform cannot be changed.</p>
@@ -455,8 +453,8 @@ function pageCreate() {
             <div class="field"><label for="dur">Duration (hours)</label><input id="dur" inputmode="decimal" value="24" /><span class="hint">1 to 48 hours. The sale starts when you create it.</span><span class="err" data-e="dur"></span></div>
           </div>
           <div class="field"><label for="plat">Launch platform</label>
-            <select id="plat"><option value="0">O1 Exchange</option><option value="1" ${feelDisabled ? "disabled" : ""}>Feel.cash (not available yet)</option></select>
-            <span class="hint">Feel has no documented launch API, so Feel campaigns are not offered yet.</span></div>
+            <input value="O1 Exchange" disabled />
+            <span class="hint">Launches run on O1 Exchange. More platforms come later.</span></div>
           <button class="btn" type="submit" id="review-btn">Review launch</button>
         </form>
       </section>
@@ -521,7 +519,7 @@ async function reviewCreate() {
     const walletCap = (targetWei * 300n) / publicBps;
     const price = (targetWei * 10n ** 18n) / publicTokens;
     const durationSec = Math.round(f.hours * 3600);
-    const params = { targetUsdCents: cents, totalSupply, publicBps, duration: durationSec, platform: f.platform };
+    const params = { targetUsdCents: cents, totalSupply, publicBps, duration: durationSec, platform: 0 };
     const logoDataUrl = await readAsDataUrl(f.logoFile);
     f.logoDataUrl = logoDataUrl;
     f.params = params;
@@ -535,8 +533,8 @@ async function reviewCreate() {
         <dt>Price per token</dt><dd>${fmtEth(price, 8)} (fixed: target ÷ public tokens)</dd>
         <dt>Max per wallet</dt><dd>${fmtEth(walletCap)} (3% of total supply)</dd>
         <dt>Duration</dt><dd>${f.hours} hour(s), starts when you create the sale</dd>
-        <dt>Platform</dt><dd>${PLATFORM[f.platform]}</dd>
-        <dt>Fees</dt><dd>${f.platform === 0 ? "1.5% total: 0.5% O1, 0.8% creator, 0.2% Fairly" : "1.7% total (pending)"}</dd>
+        <dt>Platform</dt><dd>O1 Exchange</dd>
+        <dt>Fees</dt><dd>1.5% total: 0.5% O1, 0.8% creator, 0.2% Fairly</dd>
       </dl>
       <div class="sign-box">
         <strong>You are about to sign this transaction</strong>

@@ -7,7 +7,6 @@ import { AdapterError } from "./adapters/o1.js";
 // ASSUMPTION to confirm with O1 docs: the status string that means "launch confirmed".
 export const O1_CONFIRMED_STATUSES = new Set(["confirmed", "success", "succeeded"]);
 
-export const FEEL_UNSUPPORTED_REASON = "Feel has no documented launch-creation API. Feel campaigns are not launched by the keeper.";
 
 /**
  * @param deps { chain, o1, store, now?, log?, metadataFor(sale), launchConfig: { chainId, quoteAddress } }
@@ -35,8 +34,8 @@ export async function tick(deps) {
     try {
       if (decision.action === "prepare") {
         if (campaign.platform !== 0) {
-          store.setLaunch(key, { ...record, state: LAUNCH_STATES.FAILED_FINAL, lastError: FEEL_UNSUPPORTED_REASON });
-          summary.push({ id: campaign.id, action: "prepare", reason: FEEL_UNSUPPORTED_REASON });
+          // Only O1 is supported. Any other platform is ignored by the keeper.
+          summary.push({ id: campaign.id, action: "none", reason: "platform not supported" });
           continue;
         }
         const meta = metadataFor(campaign.sale);

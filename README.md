@@ -9,7 +9,7 @@ Open-source, non-custodial fair-launch launchpad on Base (chain ID 8453).
 | Path | What it is |
 |---|---|
 | `contracts/` | Solidity contracts (Hardhat). FairlyFactory, FairlySale, FairlyDistribution, FairlyFeeManager. Tests in `test/`. |
-| `backend/` | Node 20+ API and keeper. Launch adapters for O1 (live API) and Feel (read-only). |
+| `backend/` | Node 20+ API and keeper. O1 Exchange launch adapter. |
 | `frontend/` | Static frontend, no build step. Wallets via EIP-6963. Vendored `ethers` UMD (MIT). |
 | `DEPLOY.md` | Testnet deployment, verification, and the owner decisions still open. |
 
@@ -38,7 +38,7 @@ For the backend API and testnet deployment, follow `DEPLOY.md`.
 ## Known limitations
 
 - Not audited. Slither and an independent review are still to do.
-- Feel.cash has no documented launch-creation API. Feel campaigns are not offered.
+- O1 Exchange is the only launch platform for now.
 - O1 prepare returns unsigned steps; the creator signs them in their own wallet. The app does not sign them yet.
 - The keeper can release creator proceeds by calling `markLaunched`. It cannot move contributor funds.
 - Campaign metadata (name, symbol, logo, description) is off-chain and creator-signed.

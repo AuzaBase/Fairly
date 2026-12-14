@@ -80,12 +80,13 @@ test("succeeded campaign with metadata prepares once; second tick does not re-pr
   assert.equal(store.getLaunch("campaign:0").state, LAUNCH_STATES.PREPARED);
 });
 
-test("Feel campaigns are marked final failure and never prepared", async () => {
+test("non-O1 campaigns are ignored and never prepared", async () => {
   const store = memStore();
   const o1 = fakeO1();
-  await tick({ chain: fakeChain({ platform: 1 }), o1, store, metadataFor: () => META, launchConfig: LAUNCH_CFG });
+  const out = await tick({ chain: fakeChain({ platform: 1 }), o1, store, metadataFor: () => META, launchConfig: LAUNCH_CFG });
   assert.equal(o1.calls.prepare, 0);
-  assert.equal(store.getLaunch("campaign:0").state, LAUNCH_STATES.FAILED_FINAL);
+  assert.equal(out[0].action, "none");
+  assert.equal(store.getLaunch("campaign:0"), null);
 });
 
 test("O1 outage sets retryable failure with backoff and does not mark anything", async () => {

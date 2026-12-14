@@ -12,14 +12,12 @@ const ETH_PRICE = 3000n * 10n ** 8n; // $3000, 8 decimals
 
 async function deployFixture() {
   const signers = await ethers.getSigners();
-  const [owner, keeper, creator, o1Recipient, fairlyRecipient, feelRecipient] = signers;
+  const [owner, keeper, creator, o1Recipient, fairlyRecipient] = signers;
 
   const Fee = await ethers.getContractFactory("FairlyFeeManager");
   const fee = await Fee.deploy(owner.address, fairlyRecipient.address);
   // O1: 0.5% O1 + 0.8% creator (retained) + 0.2% Fairly = 1.5%
   await fee.setPlatformConfig(O1, 50, 20, 80, o1Recipient.address);
-  // Feel: 1.7% total; Feel 1.5% (PENDING CONFIRMATION) + Fairly 0.2%
-  await fee.setPlatformConfig(FEEL, 150, 20, 0, feelRecipient.address);
 
   const agg = await (await ethers.getContractFactory("MockAggregator")).deploy(ETH_PRICE);
   const saleImpl = await (await ethers.getContractFactory("FairlySale")).deploy();
@@ -33,7 +31,7 @@ async function deployFixture() {
     keeper.address,
     14 * DAY
   );
-  return { signers, owner, keeper, creator, o1Recipient, fairlyRecipient, feelRecipient, fee, agg, factory };
+  return { signers, owner, keeper, creator, o1Recipient, fairlyRecipient, fee, agg, factory };
 }
 
 async function createCampaign(f, opts = {}) {
@@ -78,6 +76,15 @@ describe("FairlyFactory limits", function () {
       .to.be.revertedWithCustomError(f.factory, "InvalidDuration");
     await expect(f.factory.connect(f.creator).createCampaign({ ...base, duration: 48 * 3600 + 1 }))
       .to.be.revertedWithCustomError(f.factory, "InvalidDuration");
+  });
+
+  it("rejects Feel campaigns (O1 only for now)", async function () {
+    const f = await loadFixture(deployFixture);
+    await expect(
+      f.factory.connect(f.creator).createCampaign({
+        targetUsdCents: 150000n, totalSupply: SUPPLY, publicBps: 5000, duration: DAY, platform: FEEL,
+      })
+    ).to.be.revertedWithCustomError(f.factory, "PlatformNotEnabled");
   });
 
   it("rejects public allocation above 50% and zero", async function () {

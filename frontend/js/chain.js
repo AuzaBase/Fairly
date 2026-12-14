@@ -42,7 +42,6 @@ export const ABI = {
 };
 
 export const STATUS = ["Active", "Succeeded", "Failed"];
-export const PLATFORM = ["O1", "Feel"];
 
 let readProvider = null;
 export function reader() {

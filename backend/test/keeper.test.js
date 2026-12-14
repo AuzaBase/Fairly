@@ -2,7 +2,6 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { decideNextAction, backoffMs, LAUNCH_STATES, SALE_STATUS } from "../src/keeper.js";
 import { O1Adapter, AdapterError } from "../src/adapters/o1.js";
-import { FeelAdapter, FeelLaunchUnsupportedError } from "../src/adapters/feel.js";
 
 const base = { saleStatus: SALE_STATUS.SUCCEEDED, launched: false, now: 1_000_000 };
 
@@ -83,14 +82,3 @@ test("O1 non-JSON success body is treated as an error", async () => {
   await assert.rejects(o1.prepareLaunch({ creator: "0x1", name: "A", symbol: "A" }), AdapterError);
 });
 
-test("Feel cannot create launches (documented limitation)", async () => {
-  const feel = new FeelAdapter({ fetchImpl: fakeFetch([]) });
-  await assert.rejects(feel.prepareLaunch(), FeelLaunchUnsupportedError);
-});
-
-test("Feel read-only lookup uses the documented path", async () => {
-  const f = fakeFetch([{ status: 200, body: { ok: true } }]);
-  const feel = new FeelAdapter({ fetchImpl: f });
-  await feel.getLaunch("base", "0x3333333333333333333333333333333333333333");
-  assert.equal(f.calls[0].url, "https://api.feel.cash/v1/launches/base/0x3333333333333333333333333333333333333333");
-});

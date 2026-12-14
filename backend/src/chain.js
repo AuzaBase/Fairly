@@ -45,7 +45,7 @@ export const ERC20_ABI = [
 ];
 
 export const SALE_STATUS_NAMES = ["Active", "Succeeded", "Failed"];
-export const PLATFORM_NAMES = ["O1", "Feel"];
+export const PLATFORM_NAMES = ["O1"];
 
 export function createChain({ rpcUrl, chainId, factoryAddress, keeperPrivateKey = "" }) {
   if (Number(chainId) === 8453) throw new Error("Chain 8453 is disabled in this build (testnet only).");

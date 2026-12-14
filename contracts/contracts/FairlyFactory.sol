@@ -50,6 +50,7 @@ contract FairlyFactory is Ownable2Step {
         uint256 publicTokens;
     }
 
+    uint256 public constant MIN_TARGET_USD_CENTS = 100_000; // $1,000
     uint256 public constant MAX_TARGET_USD_CENTS = 1_500_000; // $15,000
     uint64 public constant MIN_DURATION = 1 hours;
     uint64 public constant MAX_DURATION = 48 hours;
@@ -140,7 +141,7 @@ contract FairlyFactory is Ownable2Step {
     }
 
     function createCampaign(CampaignParams calldata p) external returns (uint256 id, address sale, address distribution) {
-        if (p.targetUsdCents == 0 || p.targetUsdCents > MAX_TARGET_USD_CENTS) revert InvalidTarget();
+        if (p.targetUsdCents < MIN_TARGET_USD_CENTS || p.targetUsdCents > MAX_TARGET_USD_CENTS) revert InvalidTarget();
         if (p.duration < MIN_DURATION || p.duration > MAX_DURATION) revert InvalidDuration();
         if (p.publicBps == 0 || p.publicBps > MAX_PUBLIC_BPS) revert InvalidPublicAllocation();
         if (p.totalSupply == 0 || p.totalSupply > type(uint128).max) revert InvalidSupply();

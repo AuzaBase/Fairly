@@ -10,11 +10,11 @@ function env(name, fallback = "") {
 }
 
 const config = {
-  chainId: Number(env("CHAIN_ID", "84532")),
-  chainName: env("CHAIN_NAME", "Base Sepolia"),
-  explorer: env("EXPLORER_URL", "https://sepolia.basescan.org"),
+  chainId: Number(env("CHAIN_ID", "8453")),
+  chainName: env("CHAIN_NAME", "Base"),
+  explorer: env("EXPLORER_URL", "https://basescan.org"),
   factoryAddress: env("FACTORY_ADDRESS"),
-  rpcUrl: env("RPC_URL", "https://sepolia.base.org"),
+  rpcUrl: env("RPC_URL", "https://mainnet.base.org"),
   port: Number(env("PORT", "8787")),
   corsOrigin: env("CORS_ORIGIN", "http://localhost:5173"),
   keeperIntervalMs: Number(env("KEEPER_INTERVAL_MS", "60000")),
@@ -26,7 +26,10 @@ const config = {
 };
 
 if (!config.factoryAddress) console.warn("FACTORY_ADDRESS is not set: the API will fail until a testnet deployment exists.");
-if (config.chainId === 8453) throw new Error("Mainnet (8453) is disabled in this build.");
+// Mainnet (8453) is allowed only when the owner sets ALLOW_MAINNET=true in the environment.
+if (config.chainId === 8453 && env("ALLOW_MAINNET") !== "true") {
+  throw new Error("Chain 8453 requires ALLOW_MAINNET=true. Set it only after owner approval.");
+}
 
 // Without a factory address (no deployment yet) the API still starts and reports zero campaigns.
 const emptyChain = {

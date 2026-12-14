@@ -1,7 +1,14 @@
-# Fairly: deployment guide (testnet only)
+# Fairly: deployment guide (Base mainnet, 8453)
 
-**Status: nothing is deployed. Do not deploy to Base mainnet (8453) until the project owner gives explicit approval
-in writing, and the contracts have passed tests, static analysis and an independent review.**
+**Status: nothing is deployed. Mainnet deployment spends real ETH. Do it only after: the contract tests pass in CI,
+Slither is run and triaged, an independent audit is complete, and the owner approves in writing.**
+
+Mainnet is enabled in code, but gated by two explicit flags so nothing happens by accident:
+
+- Backend reads and the API: `CHAIN_ID=8453` plus `ALLOW_MAINNET=true`.
+- Deploy script: `ALLOW_MAINNET_DEPLOY=true` (the owner sets it in their own shell, for one command).
+
+For a rehearsal, use Base Sepolia (`CHAIN_ID=84532`, `--network baseSepolia`) first.
 
 ## 0. Preconditions (must all be true)
 

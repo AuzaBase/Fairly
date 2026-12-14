@@ -2,7 +2,7 @@
 
 Open-source, non-custodial fair-launch launchpad on Base (chain ID 8453).
 
-> **Status: pre-audit, testnet only.** Nothing here is deployed to Base mainnet. Do not use with real funds.
+> **Status: built for Base mainnet (chain 8453), not yet audited.** No contract is deployed yet. Mainnet deployment spends real ETH and needs the owner's approval and their own key (see DEPLOY.md). Use with real funds only after an independent audit.
 
 ## Repository layout
 

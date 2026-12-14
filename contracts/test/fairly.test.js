@@ -69,6 +69,15 @@ describe("FairlyFactory limits", function () {
     ).to.be.revertedWithCustomError(f.factory, "InvalidTarget");
   });
 
+  it("rejects target below $1,000", async function () {
+    const f = await loadFixture(deployFixture);
+    await expect(
+      f.factory.connect(f.creator).createCampaign({
+        targetUsdCents: 99_999n, totalSupply: SUPPLY, publicBps: 5000, duration: DAY, platform: O1,
+      })
+    ).to.be.revertedWithCustomError(f.factory, "InvalidTarget");
+  });
+
   it("rejects duration below 1h and above 48h", async function () {
     const f = await loadFixture(deployFixture);
     const base = { targetUsdCents: 150000n, totalSupply: SUPPLY, publicBps: 5000, platform: O1 };

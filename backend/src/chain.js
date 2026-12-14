@@ -48,7 +48,7 @@ export const SALE_STATUS_NAMES = ["Active", "Succeeded", "Failed"];
 export const PLATFORM_NAMES = ["O1"];
 
 export function createChain({ rpcUrl, chainId, factoryAddress, keeperPrivateKey = "" }) {
-  if (Number(chainId) === 8453) throw new Error("Chain 8453 is disabled in this build (testnet only).");
+  // Chain 8453 is gated in index.js by ALLOW_MAINNET=true. Reads work on both networks.
   const provider = new JsonRpcProvider(rpcUrl, Number(chainId), { staticNetwork: true });
   const factory = new Contract(factoryAddress, FACTORY_ABI, provider);
   const wallet = keeperPrivateKey ? new Wallet(keeperPrivateKey, provider) : null;

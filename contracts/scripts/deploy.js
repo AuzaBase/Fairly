@@ -15,8 +15,14 @@ function required(name) {
 
 async function main() {
   const chainId = Number((await ethers.provider.getNetwork()).chainId);
-  if (chainId === 8453) throw new Error("Refusing to deploy to Base mainnet (8453) in this build. Owner approval required.");
-  if (chainId !== 84532) throw new Error(`Unexpected chain ${chainId}; expected Base Sepolia 84532`);
+  if (chainId === 8453) {
+    // Mainnet deploys spend real ETH. Only the owner runs this, with their own key, after approval.
+    if (process.env.ALLOW_MAINNET_DEPLOY !== "true") {
+      throw new Error("Refusing Base mainnet (8453). Set ALLOW_MAINNET_DEPLOY=true only after owner approval.");
+    }
+  } else if (chainId !== 84532) {
+    throw new Error(`Unexpected chain ${chainId}; expected Base 8453 or Base Sepolia 84532`);
+  }
 
   const [deployer] = await ethers.getSigners();
   console.log("deployer", deployer.address, "network", network.name);

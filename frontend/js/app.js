@@ -453,13 +453,14 @@ function pageCreate() {
           </div>
           <div class="field"><label for="desc">Description</label><textarea id="desc" rows="3" maxlength="500"></textarea><span class="hint">Up to 500 characters</span><span class="err" data-e="desc"></span></div>
           <div class="row2">
-            <div class="field"><label for="supply">Total supply (tokens)</label><input id="supply" inputmode="numeric" value="1000000" /><span class="hint">Positive whole number, 18 decimals assumed</span><span class="err" data-e="supply"></span></div>
-            <div class="field"><label for="target">Target (USD)</label><input id="target" inputmode="numeric" value="5000" /><span class="hint">Up to $${CONFIG.maxTargetUsd.toLocaleString()}</span><span class="err" data-e="target"></span></div>
+            <div class="field"><label for="target">Target (USD)</label><input id="target" inputmode="numeric" value="5000" /><span class="hint">$1,000 to $15,000</span><span class="err" data-e="target"></span></div>
+            <div class="field"><label for="price">Price per token (USD)</label><input id="price" inputmode="decimal" value="0.001" /><span class="hint">Fixed for the whole sale. Up to 6 decimals.</span><span class="err" data-e="price"></span></div>
           </div>
           <div class="row2">
             <div class="field"><label for="pub">Public allocation (%)</label><input id="pub" inputmode="decimal" value="50" /><span class="hint">1–50% of supply goes to contributors</span><span class="err" data-e="pub"></span></div>
             <div class="field"><label for="dur">Duration (hours)</label><input id="dur" inputmode="decimal" value="24" /><span class="hint">1 to 48 hours. The sale starts when you create it.</span><span class="err" data-e="dur"></span></div>
           </div>
+          <div class="sign-box" id="supply-preview" aria-live="polite"></div>
           <div class="field"><label for="plat">Launch platform</label>
             <input value="O1 Exchange" disabled />
             <span class="hint">Launches run on O1 Exchange. More platforms come later.</span></div>
@@ -475,6 +476,19 @@ function pageCreate() {
     e.preventDefault();
     reviewCreate();
   };
+  document.getElementById("create-form").addEventListener("input", updatePreview);
+  updatePreview();
+}
+
+// Token economics from target and price. Supply is calculated, not typed.
+// publicWhole = target / price (whole tokens sold); totalWhole = publicWhole / publicShare.
+function computeTerms(targetUsd, priceMicro, publicBps) {
+  const bps = BigInt(publicBps);
+  const publicWhole = (BigInt(targetUsd) * 1000000n) / priceMicro;
+  const totalWhole = (publicWhole * 10000n + bps - 1n) / bps; // round up so public >= publicWhole
+  const totalRaw = totalWhole * 10n ** 18n;
+  const publicRaw = (totalRaw * bps) / 10000n;
+  return { publicWhole, totalWhole, totalRaw, publicRaw };
 }
 
 function readCreateForm() {
@@ -483,26 +497,57 @@ function readCreateForm() {
   const name = v("name");
   const symbol = v("symbol");
   const desc = v("desc");
-  const supplyStr = v("supply");
   const targetStr = v("target");
+  const priceStr = v("price");
   const pubStr = v("pub");
   const durStr = v("dur");
   if (name.length < 2 || name.length > 40) errs.name = "Name must be 2 to 40 characters.";
   if (!/^[A-Z0-9]{2,10}$/.test(symbol)) errs.symbol = "Use 2 to 10 uppercase letters or digits.";
   if (desc.length > 500) errs.desc = "Description must be 500 characters or fewer.";
-  if (!/^\d+$/.test(supplyStr) || BigInt(supplyStr || "0") <= 0n) errs.supply = "Enter a positive whole number.";
-  const target = Number(targetStr);
-  if (!/^\d+$/.test(targetStr) || target <= 0 || target > CONFIG.maxTargetUsd) errs.target = `Enter a whole-dollar amount from 1 to ${CONFIG.maxTargetUsd}.`;
+  const target = /^\d+$/.test(targetStr) ? Number(targetStr) : NaN;
+  if (!(target >= CONFIG.minTargetUsd && target <= CONFIG.maxTargetUsd)) {
+    errs.target = `Enter a whole-dollar amount from $${CONFIG.minTargetUsd.toLocaleString()} to $${CONFIG.maxTargetUsd.toLocaleString()}.`;
+  }
+  let priceMicro = 0n;
+  if (/^\d+(\.\d{1,6})?$/.test(priceStr)) priceMicro = ethers.parseUnits(priceStr, 6);
+  if (priceMicro <= 0n) errs.price = "Enter a price in USD greater than 0, with up to 6 decimals.";
   const pub = Number(pubStr);
   if (!(pub > 0 && pub <= 50)) errs.pub = "Public allocation must be above 0% and at most 50%.";
   const hours = Number(durStr);
   if (!(hours >= 1 && hours <= 48)) errs.dur = "Duration must be between 1 and 48 hours.";
+  const publicBps = BigInt(Math.round(pub * 100));
+  let terms = null;
+  if (!errs.target && !errs.price && !errs.pub) {
+    terms = computeTerms(target, priceMicro, publicBps);
+    if (terms.publicWhole <= 0n) errs.price = "Price is too high for this target: no whole tokens would be sold.";
+  }
   const logoFile = document.getElementById("logo").files[0];
-  return { errs, name, symbol, desc, supplyStr, target, pub, hours, logoFile, platform: Number(v("plat")) };
+  return { errs, name, symbol, desc, target, priceMicro, pub, publicBps, hours, terms, logoFile };
 }
 
 function showErrors(errs) {
   document.querySelectorAll("[data-e]").forEach((el) => (el.textContent = errs[el.dataset.e] ?? ""));
+}
+
+function updatePreview() {
+  const el = document.getElementById("supply-preview");
+  if (!el) return;
+  const f = readCreateForm();
+  if (!f.terms) {
+    el.innerHTML = `<span class="muted small">Enter a target, a price and an allocation to see the token supply.</span>`;
+    return;
+  }
+  const t = f.terms;
+  const priceUsd = Number(f.priceMicro) / 1e6;
+  const fdv = Number(t.totalWhole) * priceUsd;
+  el.innerHTML = `<dl class="kv small">
+    <dt>Total supply (calculated)</dt><dd>${t.totalWhole.toLocaleString()} tokens</dd>
+    <dt>Sold to contributors</dt><dd>${t.publicWhole.toLocaleString()} tokens (${f.pub}%)</dd>
+    <dt>Price per token</dt><dd>$${priceUsd.toLocaleString(undefined, { maximumFractionDigits: 6 })} (fixed)</dd>
+    <dt>Max per wallet</dt><dd>${(t.totalWhole * 3n / 100n).toLocaleString()} tokens (3% of supply)</dd>
+    <dt>Fully diluted value</dt><dd>$${fdv.toLocaleString(undefined, { maximumFractionDigits: 0 })}</dd>
+  </dl>
+  <p class="muted small" style="margin:8px 0 0">Supply = target ÷ price, grossed up by the public allocation. It is fixed once the sale is created.</p>`;
 }
 
 async function reviewCreate() {
@@ -511,7 +556,7 @@ async function reviewCreate() {
   else if (!LOGO_TYPES.includes(f.logoFile.type) || f.logoFile.size > 150 * 1024) f.errs.logo = "Logo must be PNG, JPEG or WebP and at most 150 KB.";
   showErrors(f.errs);
   const panel = document.getElementById("review-panel");
-  if (Object.keys(f.errs).length) {
+  if (Object.keys(f.errs).length || !f.terms) {
     panel.innerHTML = state("error", "Fix the highlighted fields to review this launch.");
     return;
   }
@@ -520,25 +565,22 @@ async function reviewCreate() {
     if (!factoryAddress) throw new Error("No factory is deployed on this network yet.");
     const factory = new ethers.Contract(factoryAddress, ABI.factory, reader());
     const cents = BigInt(f.target) * 100n;
+    const t = f.terms;
     const targetWei = await factory.usdCentsToWei(cents);
-    const totalSupply = ethers.parseUnits(f.supplyStr, 18);
-    const publicBps = BigInt(Math.round(f.pub * 100));
-    const publicTokens = (totalSupply * publicBps) / 10000n;
-    const walletCap = (targetWei * 300n) / publicBps;
-    const price = (targetWei * 10n ** 18n) / publicTokens;
+    const walletCap = (targetWei * 300n) / f.publicBps;
+    const priceWei = (targetWei * 10n ** 18n) / t.publicRaw;
     const durationSec = Math.round(f.hours * 3600);
-    const params = { targetUsdCents: cents, totalSupply, publicBps, duration: durationSec, platform: 0 };
-    const logoDataUrl = await readAsDataUrl(f.logoFile);
-    f.logoDataUrl = logoDataUrl;
+    const params = { targetUsdCents: cents, totalSupply: t.totalRaw, publicBps: f.publicBps, duration: durationSec, platform: 0 };
+    f.logoDataUrl = await readAsDataUrl(f.logoFile);
     f.params = params;
-    f.targetWei = targetWei;
     panel.innerHTML = `
       <h2>Review</h2>
       <dl class="kv small">
         <dt>Name / symbol</dt><dd>${esc(f.name)} / ${esc(f.symbol)}</dd>
         <dt>Target</dt><dd>$${f.target.toLocaleString()} ≈ ${fmtEth(targetWei)} at the current price (fixed once created)</dd>
-        <dt>Public allocation</dt><dd>${f.pub}% = ${fmtTokens(publicTokens)} tokens</dd>
-        <dt>Price per token</dt><dd>${fmtEth(price, 8)} (fixed: target ÷ public tokens)</dd>
+        <dt>Total supply</dt><dd>${t.totalWhole.toLocaleString()} tokens (calculated)</dd>
+        <dt>Sold to contributors</dt><dd>${t.publicWhole.toLocaleString()} tokens (${f.pub}%)</dd>
+        <dt>Price per token</dt><dd>${fmtEth(priceWei, 8)} (fixed; ≈ $${(Number(f.priceMicro) / 1e6).toString()})</dd>
         <dt>Max per wallet</dt><dd>${fmtEth(walletCap)} (3% of total supply)</dd>
         <dt>Duration</dt><dd>${f.hours} hour(s), starts when you create the sale</dd>
         <dt>Platform</dt><dd>O1 Exchange</dd>
